@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>인생모험</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Courier+Prime&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root { --bg:#090909; --surface:#0f0f0f; --border:#1d1d1d; --text:#d6d6d6; --muted:#383838; --silver:#909090; --accent:#c8c8c8; --white:#ebebeb; }
+  html, body { height:100%; height:-webkit-fill-available; background:var(--bg); color:var(--text); font-family:'Courier Prime','Courier New',monospace; font-size:14px; overflow:hidden; }
+  #app { max-width:480px; margin:0 auto; height:100%; height:-webkit-fill-available; display:flex; flex-direction:column; }
+
+  #setup { position:fixed; inset:0; background:var(--bg); z-index:100; display:flex; align-items:center; justify-content:center; padding:40px 28px; }
+  .setup-box { max-width:360px; width:100%; }
+  .setup-title { font-family:'Cormorant Garamond',Georgia,serif; font-size:34px; font-weight:600; color:var(--white); line-height:1.15; margin-bottom:4px; }
+  .setup-sub { font-size:9px; color:var(--muted); letter-spacing:0.15em; text-transform:uppercase; margin-bottom:40px; }
+  .setup-label { font-size:9px; color:var(--silver); letter-spacing:0.15em; text-transform:uppercase; margin-bottom:8px; }
+  .setup-input { width:100%; background:var(--surface); border:1px solid var(--border); color:var(--text); font-family:'Courier Prime',monospace; font-size:13px; padding:13px 14px; border-radius:2px; outline:none; margin-bottom:8px; transition:border-color 0.2s; }
+  .setup-input:focus { border-color:var(--silver); }
+  .setup-hint { font-size:11px; color:var(--muted); line-height:1.6; margin-bottom:28px; }
+  .setup-hint a { color:var(--silver); text-decoration:none; }
+  .setup-btn { width:100%; padding:14px; background:var(--white); color:var(--bg); border:none; font-family:'Courier Prime',monospace; font-size:11px; font-weight:bold; letter-spacing:0.16em; text-transform:uppercase; cursor:pointer; border-radius:2px; }
+
+  .header { padding:16px 20px 12px; border-bottom:1px solid var(--border); flex-shrink:0; display:flex; justify-content:space-between; align-items:center; }
+  .header-title { font-family:'Cormorant Garamond',Georgia,serif; font-size:19px; font-weight:600; color:var(--white); }
+  .header-sub { font-size:9px; color:var(--muted); letter-spacing:0.14em; text-transform:uppercase; margin-top:2px; }
+  .sync-btn { background:none; border:1px solid var(--border); color:var(--muted); font-family:'Courier Prime',monospace; font-size:9px; letter-spacing:0.1em; padding:5px 9px; cursor:pointer; border-radius:2px; transition:color 0.2s,border-color 0.2s; }
+  .sync-btn:hover { color:var(--silver); border-color:var(--silver); }
+
+  .content { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+  .panel { display:none; padding:20px 20px 48px; }
+  .panel.active { display:block; animation:fadein 0.15s ease; }
+  @keyframes fadein { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
+
+  .section-label { font-size:9px; letter-spacing:0.16em; text-transform:uppercase; color:var(--muted); margin-bottom:14px; }
+  .section-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+  .section-row .section-label { margin-bottom:0; }
+  .section-count { font-size:9px; color:#1e1e1e; }
+
+  textarea { width:100%; background:var(--surface); border:1px solid var(--border); color:var(--text); font-family:'Courier Prime',monospace; font-size:14px; line-height:1.75; padding:13px; border-radius:2px; resize:none; outline:none; min-height:130px; transition:border-color 0.2s; }
+  textarea:focus { border-color:var(--silver); }
+  textarea::placeholder { color:var(--muted); }
+  .hint { font-size:9px; color:#181818; text-align:right; margin-top:3px; }
+
+  .btn { width:100%; margin-top:8px; padding:13px; border:none; font-family:'Courier Prime',monospace; font-size:11px; font-weight:bold; letter-spacing:0.16em; text-transform:uppercase; border-radius:2px; cursor:pointer; }
+  .btn:not(:disabled) { background:var(--white); color:var(--bg); }
+  .btn:disabled { background:#141414; color:#2a2a2a; cursor:not-allowed; }
+
+  .result { margin-top:14px; padding:15px; background:var(--surface); border:1px solid var(--border); border-radius:2px; display:none; }
+  .result.show { display:block; animation:fadein 0.2s ease; }
+  .result-summary { font-size:13px; color:var(--accent); line-height:1.6; margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid var(--border); }
+  .stat-row { display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--border); font-size:13px; }
+  .stat-row:last-child { border-bottom:none; }
+  .stat-right { display:flex; align-items:center; gap:7px; }
+  .badge-new { font-size:8px; padding:2px 5px; border:1px solid var(--silver); color:var(--silver); border-radius:2px; }
+  .gain { color:var(--accent); font-weight:bold; }
+
+  .bar-item { margin-bottom:20px; }
+  .bar-label { display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px; }
+  .bar-name { color:var(--text); }
+  .bar-val { color:var(--silver); font-weight:bold; }
+  .bar-track { height:2px; background:var(--border); border-radius:1px; overflow:hidden; }
+  .bar-fill { height:100%; background:var(--silver); border-radius:1px; width:0; transition:width 1s cubic-bezier(0.4,0,0.2,1); }
+
+  .log-entry { padding-bottom:15px; margin-bottom:15px; border-bottom:1px solid var(--border); }
+  .log-date { font-size:9px; color:var(--muted); margin-bottom:4px; }
+  .log-summary { font-size:13px; color:var(--accent); line-height:1.5; margin-bottom:7px; }
+  .log-tags { display:flex; flex-wrap:wrap; gap:5px; }
+  .log-tag { font-size:9px; padding:2px 6px; border:1px solid var(--border); color:var(--muted); border-radius:2px; }
+
+  .nav { display:flex; border-top:1px solid var(--border); flex-shrink:0; padding-bottom:env(safe-area-inset-bottom,0px); }
+  .nav-btn { flex:1; display:flex; flex-direction:column; align-items:center; padding:11px 0 9px; background:none; border:none; font-family:'Courier Prime',monospace; font-size:9px; letter-spacing:0.12em; cursor:pointer; gap:5px; color:var(--muted); transition:color 0.2s; }
+  .nav-btn.active { color:var(--accent); }
+  .nav-btn svg { width:18px; height:18px; }
+
+  .empty { text-align:center; padding:52px 0; color:var(--muted); font-size:11px; line-height:2.2; }
+  #loading { display:none; text-align:center; padding:16px; font-size:11px; color:var(--muted); letter-spacing:0.12em; }
+  .dots::after { content:'.'; animation:dots 1s steps(3,end) infinite; }
+  @keyframes dots { 0%{content:'.'} 33%{content:'..'} 66%{content:'...'} }
+
+  .toast { position:fixed; bottom:80px; left:50%; transform:translateX(-50%); background:var(--surface); border:1px solid var(--border); color:var(--silver); font-size:11px; padding:8px 16px; border-radius:2px; letter-spacing:0.08em; opacity:0; transition:opacity 0.3s; pointer-events:none; white-space:nowrap; z-index:999; }
+  .toast.show { opacity:1; }
+</style>
+</head>
+<body>
+
+<div id="setup">
+  <div class="setup-box">
+    <div class="setup-title">인생모험</div>
+    <div class="setup-sub">Life Adventure · Setup</div>
+    <div class="setup-label">Anthropic API Key</div>
+    <input type="password" class="setup-input" id="key-input" placeholder="sk-ant-..." autocomplete="off" spellcheck="false">
+    <p class="setup-hint">키는 이 기기에만 저장돼요.<br>발급: <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a></p>
+    <button class="setup-btn" onclick="saveKey()">시작하기 ✦</button>
+  </div>
+</div>
+
+<div id="app">
+  <div class="header">
+    <div>
+      <div class="header-title">인생모험</div>
+      <div class="header-sub">Life Adventure · Stat Tracker</div>
+    </div>
+    <button class="sync-btn" id="sync-btn" onclick="syncNow()">↻ 동기화</button>
+  </div>
+
+  <div class="content">
+    <div class="panel active" id="p-input">
+      <div class="section-label">오늘의 활동</div>
+      <textarea id="activity" placeholder="오늘 무엇을 했나요?&#10;&#10;예: 크로키 10개 했다&#10;블렌더 3시간 작업&#10;베이스 유튜브 2시간 봤다..."></textarea>
+      <div class="hint">Ctrl+Enter 제출</div>
+      <button class="btn" id="sub-btn" onclick="submit()">분석하기 ✦</button>
+      <div id="loading"><span class="dots">분석 중</span></div>
+      <div class="result" id="result">
+        <div class="result-summary" id="res-summary"></div>
+        <div id="res-updates"></div>
+      </div>
+    </div>
+
+    <div class="panel" id="p-stats">
+      <div class="section-row">
+        <div class="section-label">스탯 현황</div>
+        <div class="section-count" id="stats-count"></div>
+      </div>
+      <div id="stats-list"></div>
+    </div>
+
+    <div class="panel" id="p-log">
+      <div class="section-row">
+        <div class="section-label">활동 기록</div>
+        <div class="section-count" id="log-count"></div>
+      </div>
+      <div id="log-list"></div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <button class="nav-btn active" id="n-input" onclick="go('input')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>기록
+    </button>
+    <button class="nav-btn" id="n-stats" onclick="go('stats')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 20V13M8 20V6M12 20v-9M16 20V9M20 20v-5"/></svg>스탯
+    </button>
+    <button class="nav-btn" id="n-log" onclick="go('log')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 6h16M4 11h16M4 16h9"/></svg>기록장
+    </button>
+  </nav>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbye0RGzBzduIwU8M7kB5qGvuGM5qtbpwq1UMG9Uz6cAWBC-JxN3CqqmKDewf29IyoQo/exec';
+
+function cache() {
+  try { return JSON.parse(localStorage.getItem('gm_data')) || {stats:{},logs:[]}; }
+  catch { return {stats:{},logs:[]}; }
+}
+function saveCache(d) { localStorage.setItem('gm_data', JSON.stringify(d)); }
+function getKey() { return localStorage.getItem('gm_key') || ''; }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+async function sheetLoad() {
+  const res = await fetch(SHEET_URL + '?t=' + Date.now());
+  return await res.json();
+}
+async function sheetSave(data) {
+  await fetch(SHEET_URL, { method:'POST', body:JSON.stringify(data) });
+}
+
+async function syncNow() {
+  const btn = document.getElementById('sync-btn');
+  btn.textContent = '↻ 중...';
+  try {
+    const remote = await sheetLoad();
+    saveCache(remote);
+    renderStats(); renderLog();
+    showToast('동기화 완료 ✦');
+  } catch(e) {
+    showToast('동기화 실패 — 인터넷 확인');
+  } finally {
+    btn.textContent = '↻ 동기화';
+  }
+}
+
+async function init() {
+  if (!getKey()) return;
+  document.getElementById('setup').style.display = 'none';
+  try {
+    const remote = await sheetLoad();
+    saveCache(remote);
+  } catch(e) {}
+  renderStats(); renderLog();
+}
+
+function saveKey() {
+  const v = document.getElementById('key-input').value.trim();
+  if (!v.startsWith('sk-ant-')) { alert('올바른 API 키를 입력해주세요.\n(sk-ant- 로 시작해야 해요)'); return; }
+  localStorage.setItem('gm_key', v);
+  init();
+}
+
+function go(tab) {
+  ['input','stats','log'].forEach(t => {
+    document.getElementById('p-'+t).classList.toggle('active', t===tab);
+    document.getElementById('n-'+t).classList.toggle('active', t===tab);
+  });
+  if (tab==='stats') renderStats();
+  if (tab==='log') renderLog();
+}
+
+document.addEventListener('keydown', e => {
+  if ((e.metaKey||e.ctrlKey) && e.key==='Enter') submit();
+});
+
+async function submit() {
+  const act = document.getElementById('activity').value.trim();
+  if (!act) return;
+  const btn = document.getElementById('sub-btn');
+  const loadEl = document.getElementById('loading');
+  const resultEl = document.getElementById('result');
+  btn.disabled = true; loadEl.style.display = 'block'; resultEl.classList.remove('show');
+
+  const data = cache();
+  const statList = Object.entries(data.stats).map(([k,v]) => `${k}(현재${v})`).join(', ') || '없음';
+  const system = `당신은 "인생모험"의 스탯 분석가입니다. 반드시 아래 JSON만 반환하세요. 마크다운, 설명 텍스트 절대 금지.
+
+{"summary":"한 줄 요약","updates":[{"name":"스탯명","gain":숫자,"isNew":true}]}
+
+summary: 무슨 활동을 했고 어떤 스탯에 기여했는지 사실적으로 한 문장. 과장/감탄/시적 표현 완전 금지. 건조하고 담담하게.
+스탯: 2~4개, gain 1~5, 기존 스탯: [${statList}], 기존과 동일/유사하면 isNew:false, 스탯명은 구체적인 한국어 명사`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json', 'x-api-key':getKey(), 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true' },
+      body: JSON.stringify({ model:'claude-haiku-4-5-20251001', max_tokens:500, system, messages:[{role:'user',content:act}] })
+    });
+    const json = await res.json();
+    if (json.error) throw new Error(json.error.message);
+    const parsed = JSON.parse((json.content?.[0]?.text||'').replace(/```json|```/g,'').trim());
+
+    parsed.updates.forEach(u => { data.stats[u.name] = (data.stats[u.name]||0) + u.gain; });
+    data.logs.unshift({
+      date: new Date().toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}),
+      activity: act, summary: parsed.summary, updates: parsed.updates
+    });
+    if (data.logs.length > 300) data.logs = data.logs.slice(0,300);
+
+    saveCache(data);
+    renderStats(); renderLog();
+
+    document.getElementById('res-summary').textContent = parsed.summary;
+    document.getElementById('res-updates').innerHTML = parsed.updates.map((u,i) => `
+      <div class="stat-row">
+        <span>${u.name}</span>
+        <div class="stat-right">
+          ${u.isNew ? '<span class="badge-new">NEW</span>' : ''}
+          <span class="gain">+${u.gain}</span>
+        </div>
+      </div>
+    `).join('');
+    resultEl.classList.add('show');
+    document.getElementById('activity').value = '';
+
+    sheetSave(data)
+      .then(() => showToast('시트에 저장됨 ✦'))
+      .catch(() => showToast('오프라인 — 나중에 동기화 버튼 눌러줘'));
+
+  } catch(e) { alert('오류: ' + e.message); }
+  finally { btn.disabled = false; loadEl.style.display = 'none'; }
+}
+
+function renderStats() {
+  const data = cache();
+  const el = document.getElementById('stats-list');
+  const entries = Object.entries(data.stats).sort((a,b) => b[1]-a[1]);
+  document.getElementById('stats-count').textContent = entries.length + '개 스탯';
+  if (!entries.length) { el.innerHTML = '<div class="empty">아직 스탯이 없어요<br/>활동을 기록해보세요 ✦</div>'; return; }
+  const max = Math.max(...entries.map(e=>e[1]));
+  el.innerHTML = entries.map(([name,val]) => `
+    <div class="bar-item">
+      <div class="bar-label"><span class="bar-name">${name}</span><span class="bar-val">${val}</span></div>
+      <div class="bar-track"><div class="bar-fill" data-w="${Math.round(val/max*100)}"></div></div>
+    </div>
+  `).join('');
+  requestAnimationFrame(() => setTimeout(() => {
+    document.querySelectorAll('.bar-fill').forEach(el => { el.style.width = el.dataset.w + '%'; });
+  }, 60));
+}
+
+function renderLog() {
+  const data = cache();
+  const el = document.getElementById('log-list');
+  document.getElementById('log-count').textContent = data.logs.length + '개';
+  if (!data.logs.length) { el.innerHTML = '<div class="empty">기록이 없어요 ✦</div>'; return; }
+  el.innerHTML = data.logs.map(l => `
+    <div class="log-entry">
+      <div class="log-date">${l.date}</div>
+      <div class="log-summary">${l.summary}</div>
+      <div class="log-tags">${l.updates.map(u=>`<span class="log-tag">+${u.gain} ${u.name}</span>`).join('')}</div>
+    </div>
+  `).join('');
+}
+
+init();
+</script>
+</body>
+</html>
