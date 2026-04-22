@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<title>긴가민가 인생모험</title>
+<title>인생모험</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Courier+Prime&display=swap" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -89,7 +89,7 @@
 
 <div id="setup">
   <div class="setup-box">
-    <div class="setup-title">긴가민가<br>인생모험</div>
+    <div class="setup-title">인생모험</div>
     <div class="setup-sub">Life Adventure · Setup</div>
     <div class="setup-label">Anthropic API Key</div>
     <input type="password" class="setup-input" id="key-input" placeholder="sk-ant-..." autocomplete="off" spellcheck="false">
@@ -101,7 +101,7 @@
 <div id="app">
   <div class="header">
     <div>
-      <div class="header-title">긴가민가 인생모험</div>
+      <div class="header-title">인생모험</div>
       <div class="header-sub">Life Adventure · Stat Tracker</div>
     </div>
     <button class="sync-btn" id="sync-btn" onclick="syncNow()">↻ 동기화</button>
@@ -231,7 +231,7 @@ async function submit() {
 
   const data = cache();
   const statList = Object.entries(data.stats).map(([k,v]) => `${k}(현재${v})`).join(', ') || '없음';
-  const system = `당신은 "긴가민가 인생모험"의 스탯 분석가입니다. 반드시 아래 JSON만 반환하세요. 마크다운, 설명 텍스트 절대 금지.
+  const system = `당신은 "인생모험"의 스탯 분석가입니다. 반드시 아래 JSON만 반환하세요. 마크다운, 설명 텍스트 절대 금지.
 
 {"summary":"한 줄 요약","updates":[{"name":"스탯명","gain":숫자,"isNew":true}]}
 
